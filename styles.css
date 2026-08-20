@@ -40,16 +40,6 @@ main {
   max-width: 430px;
 }
 
-/* Hide and show forms */
-.form-container,
-.user-profile {
-  display: none;
-}
-
-.form-container.active,
-.user-profile.active {
-  display: block;
-}
 
 /* Card styling */
 .form-container,
@@ -168,32 +158,7 @@ a:hover {
   text-decoration: underline;
 }
 
-/* Validation messages */
-.usernameInputError,
-.emailInputError,
-.phonenumberInputError,
-.passwordInputError {
-  display: none;
-  margin: 6px 0 0;
-  color: var(--danger);
-  font-size: 0.8rem;
-  line-height: 1.4;
-}
 
-.usernameInputError.show,
-.emailInputError.show,
-.phonenumberInputError.show,
-.passwordInputError.show {
-  display: block;
-}
-
-#usernameInput.invalid,
-#emailInput.invalid,
-#phonenumberInput.invalid,
-#passwordInput.invalid {
-  border: 1px solid var(--danger);
-  background: #fff7f7;
-}
 
 .login-message {
   display: none;
@@ -202,19 +167,7 @@ a:hover {
   text-align: center;
 }
 
-.login-message.show {
-  display: block;
-}
-
-.login-message.valid {
-  color: var(--success);
-}
-
-.login-message.invalid {
-  color: var(--danger);
-}
-
-.message {
+.auth-message {
   display: none;
   margin: 12px 0 0;
   color: var(--success);
@@ -222,11 +175,16 @@ a:hover {
   text-align: center;
 }
 
-.message.show {
-  display: block;
-}
+
 
 /* Profile */
+.app-header{
+  display:flex;
+  justify-content: space-between;
+  align-items: center;
+  gap:1em;
+  margin-bottom: 30px;
+}
 .user-profile {
   text-align: center;
 }
@@ -249,12 +207,42 @@ a:hover {
   font-weight: 600;
 }
 
+#profile-email {
+  display: block;
+  margin-top: 6px;
+  font-size: 1.1rem;
+}
+
 #logoutButton {
+  width: 50%;
+  font-size: 0.4rem;
   background: #dc2626;
+  padding:0.5em 4em;
 }
 
 #logoutButton:hover {
   background: #b91c1c;
+}
+
+.post{
+  background:white;
+  border:1px solid black;
+  padding:18px;
+  margin-bottom: 20px;
+}
+
+.post h2 {margin-top: 0;}
+.post a {color:black; font-weight:bold;}
+
+.valid {
+  color: var(--success);
+}
+
+.error{
+   color: var(--danger);
+}
+.hidden{
+  display: none;
 }
 
 /* ---------- Small mobile screens ---------- */

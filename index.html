@@ -9,62 +9,72 @@
 <body>
      <main>
             <!-- Login Form -->
-            <section id="login-form" class="form-container active">
+            <section id="login-form" class="form-container">
                  <form id="login" action="/login" method="POST">
                     <legend>Login</legend>
-                    <input type="email" name="email" placeholder="Email" required size="20">
-                    <input type="password" name="password" placeholder="Password" required size="9">
-                    <button type="submit">Login</button>
+                    <input type="email" name="email" id="loginEmail" placeholder="Email" required size="20">
+                    <input type="password" name="password" id="loginPassword" placeholder="Password" required size="9">
+                    <button type="submit" id="login-button">Login</button>
                 </form>
                 <p class="login-message" id="login-message"></p>
-                <p>Don't have an account? <a href="#" onclick="toggleForm()">Sign Up</a></p>
+                <p>Don't have an account? <a href="#" id="show-signup">Sign Up</a></p>
             </section>
 
             <!-- Sign Up Form -->
-            <section id="signup-form" class="form-container">
+            <section id="signup-form" class="form-container hidden">
                 <form id="signup" action="/signup" method="POST">
                     <legend>Sign up</legend>
                     <label for="username">Username (required): </label>
-                    <input type="text" name="username" id="usernameInput" placeholder="Username" required>
-                    <p class="usernameInputError" id="usernameInputError"></p>
+                    <input type="text" 
+                            name="username" 
+                            id="usernameInput" 
+                            placeholder="Username" 
+                            required>
                     <br>
                     <label for="Email">Email (required): </label>
-                    <input type="email" name="email" id="emailInput" placeholder="Email" required pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}">
-                    <p class="emailInputError" id="emailInputError"></p>
+                    <input type="email" 
+                            name="email" 
+                            id="emailInput" 
+                            placeholder="Email" 
+                            required 
+                    >
                     <br>
                     <label for="phone-number">Phone-Number (required) </label>
                     <input type="tel" 
                             name="phone" 
-                            id="phonenumberInput" 
+                            id="phoneInput" 
                             placeholder="08165624896" 
-                            pattern="(0[789][01]\d{8}|\+234[789][01]\{8})"
                             required size="11"
                     >
-                    <p class="phonenumberInputError" id="phonenumberInputError"></p>
                     <br>
                     <label for="password">Password (required):</label>
                     <input type="password" 
                             name="password"
                             id="passwordInput" 
-                            name="password"
                             minlength="8"
-                            pattern = "(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}"
-                            placeholder="Password" required>
-                            <p class="passwordInputError" id="passwordInputError"></p>
-                            <br>
-                            <button type="submit">Sign Up</button>
+                            placeholder="Password" 
+                            required
+                    >
+                            
+                    <br>
+                    <button type="submit" id="signup-button">Sign Up</button>
                 </form>
-                <p class="message" id="message"></p>
-                <p>Already have an account? <a href="#" onclick="toggleForm()">Login</a></p>
+                <p class="auth-message" id="auth-message"></p>
+                <p>Already have an account? <a href="#" id="show-login">Login</a></p>
             </section>
   
-            <section class="user-profile" id="user-profile">
-                <h2>Welcome, <span id="profile-username"></span></h2>
-                <p>Email: <span id="profile-email"></span></p>
-                <p>Phone: <span id="profile-phone"></span></p>
-                <button type="button" id="logoutButton">Log out</button>
-                    </section>
+            <section class="user-profile hidden" id="user-profile">
+                <header class="app-header">
+                    <div>
+                        <h2>Welcome, <span id="profile-email"></span></h2>
+                        <!-- <p>Email: <span id="profile-email"></span></p>
+                        <p>Phone: <span id="profile-phone"></span></p> -->
+                    </div>
+                    <button type="button" id="log-out">Log out</button>
+                </header>
+                <div id="posts">Loading Posts...</div>
+            </section>
     </main>
-    <script src="index.js"></script>
+    <script type="module" src="index.js"></script>
 </body>
 </html>

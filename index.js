@@ -1,174 +1,230 @@
-function toggleForm() {
-    const loginForm = document.getElementById('login-form');
-    const signupForm = document.getElementById('signup-form');
-   
-    loginForm.classList.toggle('active');
-    signupForm.classList.toggle('active');
-  }
-  
- 
-  
- /*Validation for Sign Up form */
- const usernameInput = document.getElementById("usernameInput");
- const usernameInputError = document.getElementById("usernameInputError");
- const emailInput = document.getElementById("emailInput");
- 
- const emailInputError = document.getElementById("emailInputError");
- const phoneInput = document.getElementById("phonenumberInput")
- const phoneInputError = document.getElementById("phonenumberInputError");
- const passwordInput = document.getElementById("passwordInput")
- const passwordInputError = document.getElementById("passwordInputError");
- 
- 
- usernameInput.addEventListener("input", (e)=>{
-   const username = usernameInput.value.trim();
-   const pattern = /^[a-zA-Z][a-zA-Z0-9_]{2,15}$/;
-   if (!pattern.test(username)) {
-     e.preventDefault();
-     usernameInputError.textContent= "Username must start with a letter and be 3–16 characters long. Only letters, numbers, and underscore are allowed."
-     usernameInputError.classList.add("show");
-     usernameInput.classList.add("invalid");
-    }else{
-      usernameInputError.textContent = "";
-      usernameInputError.classList.remove("show");
-      usernameInput.classList.remove("invalid")
-    }
- });
- 
- emailInput.addEventListener("input", (e)=>{
-   if(!e.target.checkValidity()){
-     emailInputError.textContent="You must use an email address that ends in @sampleCompany.com.";
-    emailInputError.classList.add("show");
-    emailInput.classList.add("invalid");
-   } else {
-     emailInputError.textContent = "";
-     emailInputError.classList.remove("show");
-     emailInput.classList.remove("invalid");
-   }
- });
- 
- phoneInput.addEventListener("input",(e)=>{
-   const phoneNumber = phoneInput.value.trim();
-   const pattern = /^(0[789][01]\d{8}|\+234[789][01]\d{8})$/
-   if(phoneNumber === ""){
-     phoneInputError.textContent = "";
-     phoneInputError.classList.remove("show");
-     phoneInputError.classList.remove("invalid")
-     return;
-   };
-   if(!pattern.test(phoneNumber)){
-     phoneInputError.textContent = "Enter a valid Nigerian Phone number";
-     phoneInputError.classList.add("show");
-     phoneInput.classList.add("invalid");
-   }else{
-     phoneInputError.textContent = "";
-     phoneInputError.classList.remove("show");
-     phoneInput.classList.remove("invalid");
-   }
- });
- 
- passwordInput.addEventListener("input", (e)=>{
-   const password = passwordInput.value.trim();
-   const passwordPattern= /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
-   
-   if (password === "") {
-  passwordInputError.textContent = "";
-  passwordInputError.classList.remove("show");
-  passwordInput.classList.remove("invalid");
-  return;
-}
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
 
-if (!passwordPattern.test(password))   {
-    passwordInputError.textContent =
-    "Password must contain at least 8 characters, one uppercase letter, one lowercase letter, one number, and one special character.";
-  
-      passwordInputError.classList.add("show");
-      passwordInput.classList.add("invalid");
-      } else {
-      passwordInputError.textContent = "";
-      passwordInputError.classList.remove("show");
-       passwordInput.classList.remove("invalid");
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
 }
- });
- 
- 
- /*form submission to local storage*/
- 
- const form = document.getElementById("signup");
- const message = document.getElementById("message");
- 
- form.addEventListener("submit",(e)=>{
-   e.preventDefault();
-   const formData = new FormData(form);
-   
-   const userData = {
-     username:formData.get("username").trim(),
-     email:formData.get("email").trim(),
-     phoneNumber:formData.get("phone").trim(),
-     password:formData.get("password").trim()
-   };
-   localStorage.setItem("userData", JSON.stringify(userData));
-message.classList.add("show");
-message.textContent = "Registration Successful"
- });
- 
- /*login form validation*/
+from "https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDE263dpVp9wmAH39k7oB44rdnTb2LCy2o",
+    authDomain: "bincompostapp.firebaseapp.com",
+    projectId: "bincompostapp",
+    storageBucket: "bincompostapp.firebasestorage.app",
+    messagingSenderId: "589150843723",
+    appId: "1:589150843723:web:8f199bc34b371609396ece",
+    measurementId: "G-VB2DKQJC1Y"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+
+const apiUrl = "https://public-api.wordpress.com/wp/v2/sites/oakinronbi-zdiym.wordpress.com/posts"; 
+
+const loginScreen = document.getElementById("login-form");
+const signUpScreen = document.getElementById("signup-form");
+const userScreen = document.getElementById("user-profile");
+const showSignUp = document.getElementById("show-signup");
+const showLogin = document.getElementById("show-login");
 const loginForm = document.getElementById("login");
+const loginButton = document.getElementById("login-button");
+const signupForm = document.getElementById("signup")
+const authMessage = document.getElementById("auth-message");
+const signupButton = document.getElementById("signup-button");
 const loginMessage = document.getElementById("login-message");
+const userEmail = document.getElementById("profile-email");
+//const username = document.getElementById("profile-username");
+//const phonenumber = document.getElementById("profile-phone");
+const logoutButton = document.getElementById("log-out");
+const postContainer = document.getElementById("posts");
 
-const loginSection = document.getElementById("login-form");
-const profileSection = document.getElementById("user-profile");
+function switchScreen(screenToShow, ...screenToHide){
+  screenToHide.forEach(screen => {
+    screen.classList.add("hidden");
+  });
+  screenToShow.classList.remove("hidden");
+}
 
-const profileUsername = document.getElementById("profile-username");
-const profileEmail = document.getElementById("profile-email");
-const profilePhone = document.getElementById("profile-phone");
-
-
-loginForm.addEventListener("submit", (event) => {
+showSignUp.addEventListener("click", (event)=>{
   event.preventDefault();
+  switchScreen(signUpScreen, loginScreen, userScreen);
+});
 
-  const savedData = localStorage.getItem("userData");
+showLogin.addEventListener("click", (event)=>{
+  event.preventDefault();
+  switchScreen(loginScreen, signUpScreen, userScreen);
+});
 
-  if (!savedData) {
-    loginMessage.textContent =
-      "Not a member yet signup";
-    return;
-  }
+loginForm.addEventListener("submit", async (event)=>{
 
-  const savedUser = JSON.parse(savedData);
+  event.preventDefault();
+  loginMessage.textContent = "logging in..."
+  loginMessage.className = "";
+  loginButton.disabled = true;
 
-  const formData = new FormData(loginForm);
+  const email = document
+      .getElementById("loginEmail")
+      .value
+      .trim();
+  const password = document
+      .getElementById("loginPassword")
+      .value;
 
-  const enteredEmail = formData.get("email").trim();
-  const enteredPassword = formData.get("password");
+  try{
+    const userCredential = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+    
 
-  if (
-    enteredEmail === savedUser.email &&
-    enteredPassword === savedUser.password
-  ) {
-    loginMessage.textContent = ""
-    loginMessage.classList.add("show");
+    loginMessage.textContent = "Login successful.";
     loginMessage.classList.add("valid");
-    
-    profileUsername.textContent = savedUser.username;
-    profileEmail.textContent = savedUser.email;
-    profilePhone.textContent = savedUser.phoneNumber;
-    
-    loginSection.classList.remove("active");
-    profileSection.classList.add("active");
-    
     loginForm.reset();
 
-  } else {
-    loginMessage.textContent = "Incorrect username or password.";
-    loginMessage.classList.add("show");
-   loginMessage.classList.add("invalid");
+  }catch(error){
+
+    console.error("Firebase Authentication Error:", error);
+    loginMessage.textContent = getFriendlyError(error.code);
+    loginMessage.classList.add("error");
+
+  }finally{
+
+    loginButton.disabled = false;
   }
 });
 
-const logoutButton = document.getElementById("logoutButton");
+signupForm.addEventListener("submit", async(event)=>{
 
-logoutButton.addEventListener("click", () => {
-  profileSection.classList.remove("active");
-  loginSection.classList.add("active");
-}); 
+  event.preventDefault();
+
+  authMessage.textContent = "please wait..."
+  authMessage.className = "";
+  signupButton.disabled = true;
+
+  const username = document
+      .getElementById("usernameInput")
+      .value
+      .trim();
+
+  const password = document
+      .getElementById("passwordInput")
+      .value;
+
+  const email = document
+      .getElementById("emailInput")
+      .value
+      .trim();
+
+  const phone = document
+      .getElementById("phoneInput")
+      .value
+      .trim();
+
+  try{
+    const userCredential = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    
+
+    authMessage.textContent = "Account created successfully"
+    authMessage.classList.add("success");
+
+    signupForm.reset();
+
+  }catch(error){
+
+    console.error("Firebase Authentication Error:", error);
+    authMessage.textContent = getFriendlyError(error.code);
+    authMessage.classList.add("error");
+
+  }finally{
+
+    signupButton.disabled = false;
+  }
+})
+
+onAuthStateChanged(auth, (user)=>{
+  if(user){
+    switchScreen(userScreen, loginScreen, signUpScreen);
+    //username.textContent = `${user.username}`
+    userEmail.textContent = `${user.email}`;
+    //phonenumber.textContent = `${user.phone}`;
+  loadPosts()
+  }else{
+    switchScreen(loginScreen, signUpScreen, userScreen);
+
+    userEmail.textContent = "";
+    postContainer.innerHTML = "loading posts..."
+  }
+});
+
+logoutButton.addEventListener("click", async()=>{
+  try{
+    await signOut(auth);
+  }catch(error){
+    console.error("Logout Error:", error)
+  }
+})
+
+async function loadPosts() {
+  postContainer.innerHTML = "<p>Loading posts...</p>"
+
+  try{
+    const response = await fetch(apiUrl);
+
+    if(!response.ok){
+      throw new Error(`HTTP error:  ${response.status}`);
+    } 
+
+    const posts = await response.json();
+    postContainer.innerHTML = "";
+
+    if(posts.length === 0){
+      postContainer.innerHTML = "<p>No posts available</p>"
+      return;
+    }
+
+    posts.forEach(post => {
+      postContainer.innerHTML += `
+        <article class="post">
+          <h2>${post.title.rendered}</h2>
+          <div>${post.excerpt.rendered}</div>
+          <a href="${post.linl}" 
+              target="_blank"
+              rel = "noopener noreferrer">
+          </a>
+        </article>
+      `;
+    });
+  } catch(error){
+    postContainer.innerHTML = "<p> could not load posts</p>";
+    console.error("wordPress ApI Error:", error);
+  }
+}
+
+
+function getFriendlyError(code) { switch (code) {
+  case "auth/email-already-in-use":
+  return "An account already exists with this email.";
+  case "auth/invalid-email":
+  return "Please enter a valid email address.";
+  case "auth/weak-password":
+  return "Please choose a stronger password.";
+  case "auth/invalid-credential":
+  return "Invalid email or password.";
+  case "auth/too-many-requests":
+  return "Too many attempts. Please try again later.";
+  case "auth/network-request-failed":
+  return "Network error. Check your internet connection.";
+  default:
+  return "Authentication failed. Please try again.";
+
+ } }
